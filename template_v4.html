@@ -325,7 +325,7 @@ const CPI_COL={1:'#fde68a',2:'#fbbf24',3:'#f97316',4:'#dc2626',5:'#7f1d1d'};
 const HEAT_COL={1:'#5b5ea6',2:'#6f94c8',3:'#9ec5e0',4:'#fdbf86',5:'#f6936e',6:'#e35d5c',7:'#b6244f'};
 const HEAT_LBL=h=>`${30+5*h}–${35+5*h} °C`;
 const CPI_LBL={1:'Low',2:'Moderate',3:'High',4:'Very High',5:'Critical'};
-const PMI_COL={1:'#2a2350',2:'#5b2a86',3:'#a3307e',4:'#ec6a4c',5:'#ffd166'};
+const PMI_COL={1:'#ffd166',2:'#ec6a4c',3:'#a3307e',4:'#5b2a86',5:'#2a2350'};
 const PMI_LBL={1:'Very Low',2:'Low',3:'Medium',4:'High',5:'Very High'};
 const CAT={Mosque:{c:'#2dd4bf',l:'Mosques'},School:{c:'#a78bfa',l:'Schools'},Bus:{c:'#38bdf8',l:'Bus stations / stops'},Mall:{c:'#f472b6',l:'Shopping malls'},Park:{c:'#4ade80',l:'Parks / playgrounds'}};
 const ORIG={h:{l:'Masjid an‑Nabawi',k:'haram'},b:{l:'Bus stations',k:'bus'},m:{l:'Mosques',k:'mosque'},s:{l:'Schools',k:'school'},l:{l:'Malls',k:'mall'}};
@@ -377,7 +377,7 @@ function lookAt(lon,lat){const x=lon*20037508.34/180,y=Math.log(Math.tan((90+lat
 const STEPS=[
   {k:'heat',n:'1',t:'Land surface temperature',d:'Measured from satellite, 30 m',w:P.weights.heat,sw:'linear-gradient(90deg,#5b5ea6,#9ec5e0,#fdbf86,#e35d5c,#b6244f)'},
   {k:'sens',n:'2',t:'Places people use',d:'Mosques, schools, bus stops, malls, parks',w:P.weights.places,sw:'linear-gradient(90deg,#a5f3fc,#22d3ee,#0e7490)'},
-  {k:'walk',n:'3',t:'Where people walk',d:'Walking corridors · thicker line = more people',w:P.weights.walking,sw:'linear-gradient(90deg,#2a2350,#5b2a86 25%,#a3307e 45%,#ec6a4c 70%,#ffd166)'},
+  {k:'walk',n:'3',t:'Where people walk',d:'Walking corridors · thicker line = more people',w:P.weights.walking,sw:'linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)'},
   {k:'shade',n:'4',t:'Missing shade',d:'Little existing tree canopy nearby',w:P.weights.shade,sw:'linear-gradient(90deg,#e7e5e4,#a8a29e,#78716c)'},
   {k:'prio',n:'=',t:'Cooling priority',d:'All four combined → where trees go first',w:null,sw:'linear-gradient(90deg,#fde68a,#fbbf24,#f97316,#dc2626,#7f1d1d)'}];
 let layerOn='prio';
@@ -676,7 +676,7 @@ $('bplay').onclick=()=>{if(playing){playing=false;$('bplay').textContent='▶ Pl
 function applyShow2(){if(!m2Ready)return;const vis=(l,on)=>map2.setLayoutProperty(l,'visibility',on?'visible':'none');
   vis('hex2',false);vis('sites2',show.sites2);if(map2.getLayer('pmi2'))vis('pmi2',show.pmi);vis('hex2-3d',show.hex2&&is3D2);vis('hot',show.hot);vis('corr-base',show.corr);vis('corr-flow',show.corr);
   vis('trips',show.trips);vis('ctrips',show.ctrips);vis('heads',show.trips||show.ctrips);vis('heads-fig',show.trips||show.ctrips);vis('catch',show.catch);vis('pch',show.pc);vis('pcp',show.pcp);vis('pcp-t',show.pcp);vis('pcnet',show.pcnet);vis('cmin5',show.cmin);vis('cmin1',show.cmin);vis('umb2',show.umb2);vis('stree2',show.stree2)}
-$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class="ramp" style="background:linear-gradient(90deg,#2a2350,#5b2a86 25%,#a3307e 45%,#ec6a4c 70%,#ffd166)"></div><div class="rampl"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class="sep"></div><div class="lg"><span class="sw" style="border:1.5px dashed #ffd166"></span>Movement hotspot</div><div class="sep"></div>
+$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class="ramp" style="background:linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)"></div><div class="rampl"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class="sep"></div><div class="lg"><span class="sw" style="border:1.5px dashed #ffd166"></span>Movement hotspot</div><div class="sep"></div>
   <div class="lg"><span class="sw l" style="background:#fff"></span>Busy street corridor (width = flow)</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian corridor</div>
   <div class="lg"><span class="sw c" style="background:#fff7d6;box-shadow:0 0 6px #ffd166"></span>Pedestrian walking to the Haram</div><div class="lg"><span class="sw c" style="background:#cffafe;box-shadow:0 0 6px #67e8f9"></span>Pedestrian walking in the city</div>
   <div class="sep"></div><div style="font-size:11.5px;color:#d5dde8">Walk time from origin</div><div class="ramp" style="background:linear-gradient(90deg,#22d3ee,#a3e635 33%,#ffd166 66%,#f43f5e)"></div><div class="rampl"><span>0</span><span>5</span><span>10</span><span>15 min</span></div>

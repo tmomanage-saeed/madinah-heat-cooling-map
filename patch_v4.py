@@ -263,6 +263,11 @@ R("vis('hex2',false);", "vis('hex2',false);vis('sites2',show.sites2);")
 
 # ---------- default layer: Cooling priority ----------
 R("let layerOn='heat';", "let layerOn='prio';")
+
+# ---------- pedestrian movement colours reversed (client request): Very Low = gold, Very High = deep purple ----------
+_g0 = "linear-gradient(90deg,#2a2350,#5b2a86 25%,#a3307e 45%,#ec6a4c 70%,#ffd166)"
+assert _g0 in s; s = s.replace(_g0, "linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)")
+R("const PMI_COL={1:'#2a2350',2:'#5b2a86',3:'#a3307e',4:'#ec6a4c',5:'#ffd166'};", "const PMI_COL={1:'#ffd166',2:'#ec6a4c',3:'#a3307e',4:'#5b2a86',5:'#2a2350'};")
 open(DST, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
 for bad in ('zcpi', 'ztree', 'hexmode', 'treeden', "'hex1'", 'hex1-crit', 'D.umb.features'):
