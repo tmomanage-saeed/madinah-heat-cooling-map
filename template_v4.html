@@ -284,12 +284,9 @@ table.plan tr.tot td{color:var(--g);border-top:2px solid var(--g2)}
   <aside>
     <div class="kicker">Map 02</div>
     <h1>Major Pedestrian Movement Patterns</h1>
-    <ul class="pts">
-      <li><b>Where people walk</b>, modelled from open data</li>
-      <li><b>Click</b> anywhere to see walking minutes</li>
-    </ul>
+    <ul class="pts"><li>Where people walk, modelled from open data</li></ul>
     <div class="kpis" id="k2"></div>
-    <h3>Point‑to‑point walking time</h3>
+    <div style="display:none"><h3>Point-to-point walking time</h3>
     <div class="card">
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="broute">✚ Pick A → B</button><button class="btn" id="bcool">🚶 Nearest cool spot</button><button class="btn" id="brclr">Clear</button></div>
       <div id="rinfo" class="method" style="margin-top:8px;color:var(--mut)"><ul class="pts" style="margin:0">
@@ -305,11 +302,10 @@ table.plan tr.tot td{color:var(--g);border-top:2px solid var(--g2)}
       <div class="rampl"><span>0</span><span>5 min</span><span>10 min</span><span>15 min</span></div>
       <div class="dist" id="cov" style="margin-top:10px"></div>
     </div>
-    <div id="d2" style="display:none"></div>
+    </div><div id="d2" style="display:none"></div>
     <h3>Layers</h3>
     <div class="toggles" id="t2"></div>
-    <h3>Cross‑check · PedestrianCatch</h3>
-    <div class="card method" id="pcbox"></div>
+    <div id="pcbox" style="display:none"></div>
     <div id="m2" style="display:none"></div>
   </aside>
   <div class="map" id="map2"></div>
@@ -584,7 +580,7 @@ $('bcsv').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Madinah_Action_Requirement_Plan_top40.csv';a.click()};
 
 // ===================== MAP 2 =====================
-let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={sites2:true,ctrips:true,umb2:false,stree2:true,cmin:true,trips:true,corr:true,catch:true,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};
+let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={sites2:false,ctrips:true,umb2:false,stree2:false,cmin:false,trips:true,corr:true,catch:false,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};
 function initMap2(){if(map2)return;map2=mkMap('map2');
   map2.on('load',()=>{
     ['hex','hot','corr','catch','sites','pcnet'].forEach(k=>map2.addSource(k,{type:'geojson',data:D[k]}));
@@ -636,22 +632,18 @@ function initMap2(){if(map2)return;map2=mkMap('map2');
       if(routeMode){routeClick(e.lngLat);return}
       if(coolMode){coolClick(e.lngLat);return}
       const p=hexAt(e.lngLat.lng,e.lngLat.lat);
-      new maplibregl.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(`<div class="pp">${p?`<h5>Pedestrian movement: <span style="color:${PMI_COL[p.pc]}">${PMI_LBL[p.pc]}</span></h5><div class="s">PMI ${(+p.p).toFixed(2)}</div>${bar('Walkability',p.w,'#7dd3fc')}${bar('Destinations',p.d,'#ffd166')}${bar('Built intensity',p.b,'#a3307e')}`:'<h5>This spot</h5>'}
-        ${timesHTML(walkTimes(e.lngLat))}<div style="margin-top:8px;display:flex;gap:6px"><button class="btn" onclick="exploreCool(${e.lngLat.lng},${e.lngLat.lat})">🚶 Walk to nearest shade 🌳</button></div></div>`).addTo(map2)});
+      new maplibregl.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(`<div class="pp">${p?`<h5>Pedestrian movement: <span style="color:${PMI_COL[p.pc]}">${PMI_LBL[p.pc]}</span></h5><div class="s">PMI ${(+p.p).toFixed(2)}</div>${bar('Walkability',p.w,'#7dd3fc')}${bar('Destinations',p.d,'#ffd166')}${bar('Built intensity',p.b,'#a3307e')}`:'<h5>This spot</h5>'}</div>`).addTo(map2)});
     map2.flyTo({center:D.haram,zoom:13.2,pitch:55,bearing:-25,duration:3500});
   })}
 (function(){
   const cv=D.cover;
   kpis($('k2'),[
     {v:fmt(S.hot_km2,1),u:'km²',l:`Very‑high movement hotspots (${fmt(S.hot_n)} zones)`,k:'#ffd166'},
-    {v:fmt(S.corr_km),u:'km',l:'Major movement corridors (footpaths + busiest streets)',k:'#7dd3fc'},
-    {v:fmt(cv.haram['10'],1),u:'km²',l:'Reachable within a 10‑min walk of Masjid an‑Nabawi',k:'#22d3ee'},
-    {v:fmt(cv.bus['10'],1),u:'km²',l:'Within a 10‑min walk of a bus station / stop',k:'#38bdf8'}]);
+    {v:fmt(S.corr_km),u:'km',l:'Major movement corridors (footpaths + busiest streets)',k:'#7dd3fc'}]);
   $('orig').innerHTML=Object.entries(ORIG).map(([k,v])=>`<button data-k="${k}" class="${k===origin?'on':''}">${v.l}</button>`).join('');
   $('orig').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('orig').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setOrigin(b.dataset.k);startPlay()});
   distRows($('d2'),[5,4,3,2,1].map(k=>({l:PMI_LBL[k],c:PMI_COL[k],v:S.pmi_counts[k],t:fmt(S.pmi_counts[k]*S.hex_km2,1)+' km²'})),Math.max(...Object.values(S.pmi_counts)));
-  const T2=[['pmi','Pedestrian movement (colour)'],['sites2','Bus stations / stops and malls'],['stree2','Proposed street trees (zoom in)'],['cmin','Walking‑minute labels on map'],['hot','Movement hotspots'],['corr','Animated corridors'],['ctrips',`People walking across the city (${fmt(TRC.length)})`],['trips','Pedestrians walking to the Haram'],['catch','Walking catchment network'],
-            ['pcnet','PedestrianCatch sidewalks + crossings'],['pc','PedestrianCatch 1–10 min hulls'],['pcp','PedestrianCatch timed points']];
+  const T2=[['pmi','Pedestrian movement (colour)'],['ctrips',`People walking across the city`],['trips','Pedestrians walking to the Haram'],['corr','Busy street corridors'],['sites2','Bus stations / stops and malls']];
   $('t2').innerHTML=T2.map(([k,l])=>`<label class="tg"><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}>${l}</label>`).join('');
   $('t2').querySelectorAll('input').forEach(i=>i.onchange=()=>{show[i.dataset.k]=i.checked;applyShow2()});
   const pc=D.pc;
@@ -675,13 +667,12 @@ let playT0=0;function startPlay(){playing=true;playT0=performance.now();$('bplay
 $('bplay').onclick=()=>{if(playing){playing=false;$('bplay').textContent='▶ Play'}else startPlay()};
 function applyShow2(){if(!m2Ready)return;const vis=(l,on)=>map2.setLayoutProperty(l,'visibility',on?'visible':'none');
   vis('hex2',false);vis('sites2',show.sites2);if(map2.getLayer('pmi2'))vis('pmi2',show.pmi);vis('hex2-3d',show.hex2&&is3D2);vis('hot',show.hot);vis('corr-base',show.corr);vis('corr-flow',show.corr);
-  vis('trips',show.trips);vis('ctrips',show.ctrips);vis('heads',show.trips||show.ctrips);vis('heads-fig',show.trips||show.ctrips);vis('catch',show.catch);vis('pch',show.pc);vis('pcp',show.pcp);vis('pcp-t',show.pcp);vis('pcnet',show.pcnet);vis('cmin5',show.cmin);vis('cmin1',show.cmin);vis('umb2',show.umb2);vis('stree2',show.stree2)}
-$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class="ramp" style="background:linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)"></div><div class="rampl"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class="sep"></div><div class="lg"><span class="sw" style="border:1.5px dashed #ffd166"></span>Movement hotspot</div><div class="sep"></div>
-  <div class="lg"><span class="sw l" style="background:#fff"></span>Busy street corridor (width = flow)</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian corridor</div>
-  <div class="lg"><span class="sw c" style="background:#fff7d6;box-shadow:0 0 6px #ffd166"></span>Pedestrian walking to the Haram</div><div class="lg"><span class="sw c" style="background:#cffafe;box-shadow:0 0 6px #67e8f9"></span>Pedestrian walking in the city</div>
-  <div class="sep"></div><div style="font-size:11.5px;color:#d5dde8">Walk time from origin</div><div class="ramp" style="background:linear-gradient(90deg,#22d3ee,#a3e635 33%,#ffd166 66%,#f43f5e)"></div><div class="rampl"><span>0</span><span>5</span><span>10</span><span>15 min</span></div>
-  <div class="sep"></div><div class="lg"><span class="sw l" style="background:#cbd5e1"></span>A→B fastest route</div><div class="lg"><span class="sw l" style="background:#22c55e"></span>A→B cool route</div><div class="lg"><span class="sw l" style="background:#f43f5e"></span>Cool route through hot zone</div><div class="lg"><span class="sw c" style="background:#15803d;border:1px solid #fff"></span>🌳 Shade stop on route</div><div class="lg"><span class="sw c" style="background:#22c55e"></span>Proposed street tree</div>
-  <div class="lg"><span class="sw c" style="background:${CAT.Bus.c}"></span>Bus station / stop</div><div class="lg"><span class="sw c" style="background:${CAT.Mall.c}"></span>Shopping mall</div>`;
+  vis('trips',show.trips);vis('ctrips',show.ctrips);vis('heads',show.trips||show.ctrips);vis('heads-fig',show.trips||show.ctrips);vis('catch',show.catch);vis('pch',show.pc);vis('pcp',show.pcp);vis('pcp-t',show.pcp);vis('pcnet',show.pcnet);vis('cmin5',show.cmin);vis('cmin1',show.cmin);vis('umb2',show.umb2);vis('stree2',show.stree2);renderLegend2()}
+function renderLegend2(){$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class="ramp" style="background:linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)"></div><div class="rampl"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class="sep"></div>
+  ${show.corr?`<div class="lg"><span class="sw l" style="background:#fff"></span>Busy street corridor</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian way</div>`:''}
+  ${show.trips?`<div class="lg"><span class="sw c" style="background:#fff7d6;box-shadow:0 0 6px #ffd166"></span>Pedestrian walking to the Haram</div>`:''}${show.ctrips?`<div class="lg"><span class="sw c" style="background:#cffafe;box-shadow:0 0 6px #67e8f9"></span>Pedestrian walking in the city</div>`:''}
+  ${show.sites2?`<div class="sep"></div><div class="lg"><span class="sw c" style="background:${CAT.Bus.c}"></span>Bus station / stop</div><div class="lg"><span class="sw c" style="background:${CAT.Mall.c}"></span>Shopping mall</div>`:''}`}
+renderLegend2();
 
 function addPedIcons(m){[0,1].forEach(g=>{const W=40,H=60,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.strokeStyle='#fff7d6';x.fillStyle='#fff7d6';x.lineCap='round';x.shadowColor='#ffd166';x.shadowBlur=8;
@@ -926,7 +917,7 @@ $('bpng').onclick=()=>{const m=cur==='v1'?map1:map2;if(!m)return;
   m.once('render',()=>{const src=m.getCanvas(),W=src.width,H=src.height,r=W/src.clientWidth;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,0,0);
     g.fillStyle='rgba(11,16,22,.88)';g.fillRect(0,0,W,70*r);g.fillStyle='#e8eef5';g.font=`800 ${22*r}px Inter`;g.fillText(cur==='v1'?'Madinah · Priority Areas for Cooling':'Madinah · Major Pedestrian Movement Patterns',18*r,32*r);
     g.fillStyle='#8d9bb0';g.font=`500 ${13*r}px Inter`;g.fillText('Land surface temperature · OpenStreetMap · Meta/WRI tree canopy · '+S.generated,18*r,54*r);
-    const items=cur==='v1'?(layerOn==='prio'?[5,4,3,2,1].map(k=>[CPI_COL[k],CPI_LBL[k]]):[7,6,5,4,3,2,1].map(k=>[HEAT_COL[k],HEAT_LBL(k)])).concat([[TREE,'Shade tree']]):[5,4,3,2].map(k=>[PMI_COL[k],'PMI '+PMI_LBL[k]]).concat([['#ffffff','Corridor'],['#ffd166','Walk to Haram'],['#22c55e','Cool route A→B'],['#f43f5e','Route in hot zone']]);
+    const items=cur==='v1'?(layerOn==='prio'?[5,4,3,2,1].map(k=>[CPI_COL[k],CPI_LBL[k]]):[7,6,5,4,3,2,1].map(k=>[HEAT_COL[k],HEAT_LBL(k)])).concat([[TREE,'Shade tree']]):[5,4,3,2].map(k=>[PMI_COL[k],'PMI '+PMI_LBL[k]]).concat([['#ffffff','Corridor'],['#ffd166','Walk to Haram']]);
     const lh=22*r,bw=230*r,bh=(items.length+1)*lh+10*r,x0=W-bw-16*r,y0=H-bh-40*r;g.fillStyle='rgba(17,24,33,.92)';g.fillRect(x0,y0,bw,bh);
     g.fillStyle='#e8eef5';g.font=`700 ${13*r}px Inter`;g.fillText(cur==='v1'?(layerOn==='prio'?'Cooling Priority':'Land surface temperature'):'Pedestrian Movement',x0+12*r,y0+20*r);
     items.forEach(([col,l],i)=>{g.fillStyle=col;g.fillRect(x0+12*r,y0+(i+1)*lh+8*r,16*r,11*r);g.fillStyle='#d5dde8';g.font=`500 ${12*r}px Inter`;g.fillText(l,x0+36*r,y0+(i+1)*lh+18*r)});
