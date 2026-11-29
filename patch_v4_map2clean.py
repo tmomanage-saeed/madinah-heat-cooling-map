@@ -53,5 +53,29 @@ R("vis('umb2',show.umb2);vis('stree2',show.stree2)}", "vis('umb2',show.umb2);vis
 # print/PNG legend: no route rows on Map 02
 R(",['#22c55e','Cool route A→B'],['#f43f5e','Route in hot zone']]", "]")
 
+# ---------- 2nd round (29 Nov 2026): slower motion, place points incl. mosques (off by default, one tick per type) ----------
+# walkers about 40 % slower; corridor flow animation half speed
+R("const SPEED=60,TRAIL=50;", "const SPEED=36,TRAIL=40;")
+R("const d=Math.floor(now/70)%DASH.length;", "const d=Math.floor(now/150)%DASH.length;")
+
+# place points: mosques, bus stations / stops, malls; each type its own tick box, all off at start
+R("show={sites2:false,", "show={sites2:false,sM:false,sB:false,sL:false,")
+R("map2.addLayer({id:'sites2',type:'circle',source:'sites',filter:['in',['get','cat'],['literal',['Bus','Mall']]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3,16,8],'circle-color':['match',['get','cat'],'Bus',CAT.Bus.c,CAT.Mall.c],'circle-stroke-color':'#0b1016','circle-stroke-width':1.2}});",
+  "const SCOL=['match',['get','cat'],'Mosque',CAT.Mosque.c,'Bus',CAT.Bus.c,CAT.Mall.c];"
+  "map2.addLayer({id:'sites2h',type:'circle',source:'sites',filter:['in',['get','cat'],['literal',[]]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,7,16,18],'circle-color':SCOL,'circle-opacity':0.25,'circle-blur':0.6}});"
+  "map2.addLayer({id:'sites2',type:'circle',source:'sites',filter:['in',['get','cat'],['literal',[]]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.2,16,8],'circle-color':SCOL,'circle-stroke-color':'#ffffff','circle-stroke-width':['interpolate',['linear'],['zoom'],10,1,16,2]}});"
+  "map2.addLayer({id:'sites2t',type:'symbol',source:'sites',minzoom:14.5,filter:['in',['get','cat'],['literal',[]]],layout:{'text-field':['get','name'],'text-font':['Open Sans Semibold'],'text-size':11,'text-offset':[0,1.2],'text-anchor':'top','text-optional':true},paint:{'text-color':'#ffffff','text-halo-color':'#0b1016','text-halo-width':1.4}});")
+RX(r"\['sites2','Bus stations / stops and malls'\]\];",
+   "['sM','Mosques'],['sB','Bus stations / stops'],['sL','Shopping malls']];")
+R("vis('hex2',false);vis('sites2',show.sites2);",
+  "vis('hex2',false);{const c=[show.sM&&'Mosque',show.sB&&'Bus',show.sL&&'Mall'].filter(Boolean),f=['in',['get','cat'],['literal',c]];show.sites2=c.length>0;['sites2h','sites2','sites2t'].forEach(l=>{map2.setFilter(l,f);vis(l,c.length>0)})}")
+RX(r"\$\{show\.sites2\?`<div class=\"sep\"></div>.*?Shopping mall</div>`:''\}",
+   "${show.sites2?`<div class=\"sep\"></div>`:''}${show.sM?`<div class=\"lg\"><span class=\"sw c\" style=\"background:${CAT.Mosque.c};border:1.5px solid #fff\"></span>Mosque</div>`:''}${show.sB?`<div class=\"lg\"><span class=\"sw c\" style=\"background:${CAT.Bus.c};border:1.5px solid #fff\"></span>Bus station / stop</div>`:''}${show.sL?`<div class=\"lg\"><span class=\"sw c\" style=\"background:${CAT.Mall.c};border:1.5px solid #fff\"></span>Shopping mall</div>`:''}")
+# click on a shown point: name + type (nearest shown point within 14 px), otherwise the movement popup
+R("const p=hexAt(e.lngLat.lng,e.lngLat.lat);",
+  "if(show.sites2){const on={Mosque:show.sM,Bus:show.sB,Mall:show.sL};let best=null,bd=14;for(const f of D.sites.features){if(!on[f.properties.cat])continue;const q=map2.project(f.geometry.coordinates),dd=Math.hypot(q.x-e.point.x,q.y-e.point.y);if(dd<bd){bd=dd;best=f}}"
+  "if(best){const k=best.properties.cat,nm={Mosque:'Mosque',Bus:'Bus station / stop',Mall:'Shopping mall'}[k];new maplibregl.Popup({maxWidth:'260px'}).setLngLat(best.geometry.coordinates).setHTML(`<div class=\"pp\"><h5>${PI[k]} ${best.properties.name||nm}</h5><div class=\"s\" style=\"color:${CAT[k].c}\">${nm}</div></div>`).addTo(map2);return}}"
+  "const p=hexAt(e.lngLat.lng,e.lngLat.lat);")
+
 open(P, 'w', encoding='utf-8').write(s)
 print('ok map2 clean')

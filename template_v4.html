@@ -580,7 +580,7 @@ $('bcsv').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Madinah_Action_Requirement_Plan_top40.csv';a.click()};
 
 // ===================== MAP 2 =====================
-let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={sites2:false,ctrips:true,umb2:false,stree2:false,cmin:false,trips:true,corr:true,catch:false,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};
+let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={sites2:false,sM:false,sB:false,sL:false,ctrips:true,umb2:false,stree2:false,cmin:false,trips:true,corr:true,catch:false,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};
 function initMap2(){if(map2)return;map2=mkMap('map2');
   map2.on('load',()=>{
     ['hex','hot','corr','catch','sites','pcnet'].forEach(k=>map2.addSource(k,{type:'geojson',data:D[k]}));
@@ -607,7 +607,7 @@ function initMap2(){if(map2)return;map2=mkMap('map2');
     map2.addLayer({id:'pch',type:'line',source:'pch',layout:{visibility:'none'},paint:{'line-color':'#818cf8','line-width':['match',['get','m'],10,2.6,1],'line-opacity':['match',['get','m'],10,1,0.5]}});
     map2.addLayer({id:'pcp',type:'circle',source:'pcp',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],13,2,18,6],'circle-color':['interpolate',['linear'],['get','t'],0,'#1e3a8a',5,'#6366f1',10,'#e0e7ff'],'circle-stroke-color':'#fff','circle-stroke-width':0.6}});
     map2.addLayer({id:'pcp-t',type:'symbol',source:'pcp',minzoom:16,layout:{visibility:'none','text-field':['concat',['to-string',['get','t']],'′'],'text-font':['Open Sans Semibold'],'text-size':10,'text-offset':[0,1.1]},paint:{'text-color':'#e0e7ff','text-halo-color':'#000','text-halo-width':1.2}});
-    map2.addLayer({id:'sites2',type:'circle',source:'sites',filter:['in',['get','cat'],['literal',['Bus','Mall']]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3,16,8],'circle-color':['match',['get','cat'],'Bus',CAT.Bus.c,CAT.Mall.c],'circle-stroke-color':'#0b1016','circle-stroke-width':1.2}});
+    const SCOL=['match',['get','cat'],'Mosque',CAT.Mosque.c,'Bus',CAT.Bus.c,CAT.Mall.c];map2.addLayer({id:'sites2h',type:'circle',source:'sites',filter:['in',['get','cat'],['literal',[]]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,7,16,18],'circle-color':SCOL,'circle-opacity':0.25,'circle-blur':0.6}});map2.addLayer({id:'sites2',type:'circle',source:'sites',filter:['in',['get','cat'],['literal',[]]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.2,16,8],'circle-color':SCOL,'circle-stroke-color':'#ffffff','circle-stroke-width':['interpolate',['linear'],['zoom'],10,1,16,2]}});map2.addLayer({id:'sites2t',type:'symbol',source:'sites',minzoom:14.5,filter:['in',['get','cat'],['literal',[]]],layout:{'text-field':['get','name'],'text-font':['Open Sans Semibold'],'text-size':11,'text-offset':[0,1.2],'text-anchor':'top','text-optional':true},paint:{'text-color':'#ffffff','text-halo-color':'#0b1016','text-halo-width':1.4}});
     map2.addSource('cmin',{type:'geojson',data:CMIN});
     const mtxt={'text-field':['concat',['to-string',['get','m']],' min'],'text-font':['Open Sans Semibold'],'text-allow-overlap':false,'text-padding':6};
     const mpaint={'text-color':'#0b1016','text-halo-color':['interpolate',['linear'],['get','m'],0,'#22d3ee',5,'#a3e635',10,'#ffd166',15,'#f43f5e'],'text-halo-width':2.6};
@@ -631,7 +631,7 @@ function initMap2(){if(map2)return;map2=mkMap('map2');
     map2.on('click',e=>{
       if(routeMode){routeClick(e.lngLat);return}
       if(coolMode){coolClick(e.lngLat);return}
-      const p=hexAt(e.lngLat.lng,e.lngLat.lat);
+      if(show.sites2){const on={Mosque:show.sM,Bus:show.sB,Mall:show.sL};let best=null,bd=14;for(const f of D.sites.features){if(!on[f.properties.cat])continue;const q=map2.project(f.geometry.coordinates),dd=Math.hypot(q.x-e.point.x,q.y-e.point.y);if(dd<bd){bd=dd;best=f}}if(best){const k=best.properties.cat,nm={Mosque:'Mosque',Bus:'Bus station / stop',Mall:'Shopping mall'}[k];new maplibregl.Popup({maxWidth:'260px'}).setLngLat(best.geometry.coordinates).setHTML(`<div class="pp"><h5>${PI[k]} ${best.properties.name||nm}</h5><div class="s" style="color:${CAT[k].c}">${nm}</div></div>`).addTo(map2);return}}const p=hexAt(e.lngLat.lng,e.lngLat.lat);
       new maplibregl.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(`<div class="pp">${p?`<h5>Pedestrian movement: <span style="color:${PMI_COL[p.pc]}">${PMI_LBL[p.pc]}</span></h5><div class="s">PMI ${(+p.p).toFixed(2)}</div>${bar('Walkability',p.w,'#7dd3fc')}${bar('Destinations',p.d,'#ffd166')}${bar('Built intensity',p.b,'#a3307e')}`:'<h5>This spot</h5>'}</div>`).addTo(map2)});
     map2.flyTo({center:D.haram,zoom:13.2,pitch:55,bearing:-25,duration:3500});
   })}
@@ -643,7 +643,7 @@ function initMap2(){if(map2)return;map2=mkMap('map2');
   $('orig').innerHTML=Object.entries(ORIG).map(([k,v])=>`<button data-k="${k}" class="${k===origin?'on':''}">${v.l}</button>`).join('');
   $('orig').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('orig').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setOrigin(b.dataset.k);startPlay()});
   distRows($('d2'),[5,4,3,2,1].map(k=>({l:PMI_LBL[k],c:PMI_COL[k],v:S.pmi_counts[k],t:fmt(S.pmi_counts[k]*S.hex_km2,1)+' km²'})),Math.max(...Object.values(S.pmi_counts)));
-  const T2=[['pmi','Pedestrian movement (colour)'],['ctrips',`People walking across the city`],['trips','Pedestrians walking to the Haram'],['corr','Busy street corridors'],['sites2','Bus stations / stops and malls']];
+  const T2=[['pmi','Pedestrian movement (colour)'],['ctrips',`People walking across the city`],['trips','Pedestrians walking to the Haram'],['corr','Busy street corridors'],['sM','Mosques'],['sB','Bus stations / stops'],['sL','Shopping malls']];
   $('t2').innerHTML=T2.map(([k,l])=>`<label class="tg"><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}>${l}</label>`).join('');
   $('t2').querySelectorAll('input').forEach(i=>i.onchange=()=>{show[i.dataset.k]=i.checked;applyShow2()});
   const pc=D.pc;
@@ -666,12 +666,12 @@ $('tslider').oninput=e=>{playing=false;$('bplay').textContent='▶ Play';setT(+e
 let playT0=0;function startPlay(){playing=true;playT0=performance.now();$('bplay').textContent='❚❚ Pause'}
 $('bplay').onclick=()=>{if(playing){playing=false;$('bplay').textContent='▶ Play'}else startPlay()};
 function applyShow2(){if(!m2Ready)return;const vis=(l,on)=>map2.setLayoutProperty(l,'visibility',on?'visible':'none');
-  vis('hex2',false);vis('sites2',show.sites2);if(map2.getLayer('pmi2'))vis('pmi2',show.pmi);vis('hex2-3d',show.hex2&&is3D2);vis('hot',show.hot);vis('corr-base',show.corr);vis('corr-flow',show.corr);
+  vis('hex2',false);{const c=[show.sM&&'Mosque',show.sB&&'Bus',show.sL&&'Mall'].filter(Boolean),f=['in',['get','cat'],['literal',c]];show.sites2=c.length>0;['sites2h','sites2','sites2t'].forEach(l=>{map2.setFilter(l,f);vis(l,c.length>0)})}if(map2.getLayer('pmi2'))vis('pmi2',show.pmi);vis('hex2-3d',show.hex2&&is3D2);vis('hot',show.hot);vis('corr-base',show.corr);vis('corr-flow',show.corr);
   vis('trips',show.trips);vis('ctrips',show.ctrips);vis('heads',show.trips||show.ctrips);vis('heads-fig',show.trips||show.ctrips);vis('catch',show.catch);vis('pch',show.pc);vis('pcp',show.pcp);vis('pcp-t',show.pcp);vis('pcnet',show.pcnet);vis('cmin5',show.cmin);vis('cmin1',show.cmin);vis('umb2',show.umb2);vis('stree2',show.stree2);renderLegend2()}
 function renderLegend2(){$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class="ramp" style="background:linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)"></div><div class="rampl"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class="sep"></div>
   ${show.corr?`<div class="lg"><span class="sw l" style="background:#fff"></span>Busy street corridor</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian way</div>`:''}
   ${show.trips?`<div class="lg"><span class="sw c" style="background:#fff7d6;box-shadow:0 0 6px #ffd166"></span>Pedestrian walking to the Haram</div>`:''}${show.ctrips?`<div class="lg"><span class="sw c" style="background:#cffafe;box-shadow:0 0 6px #67e8f9"></span>Pedestrian walking in the city</div>`:''}
-  ${show.sites2?`<div class="sep"></div><div class="lg"><span class="sw c" style="background:${CAT.Bus.c}"></span>Bus station / stop</div><div class="lg"><span class="sw c" style="background:${CAT.Mall.c}"></span>Shopping mall</div>`:''}`}
+  ${show.sites2?`<div class="sep"></div>`:''}${show.sM?`<div class="lg"><span class="sw c" style="background:${CAT.Mosque.c};border:1.5px solid #fff"></span>Mosque</div>`:''}${show.sB?`<div class="lg"><span class="sw c" style="background:${CAT.Bus.c};border:1.5px solid #fff"></span>Bus station / stop</div>`:''}${show.sL?`<div class="lg"><span class="sw c" style="background:${CAT.Mall.c};border:1.5px solid #fff"></span>Shopping mall</div>`:''}`}
 renderLegend2();
 
 function addPedIcons(m){[0,1].forEach(g=>{const W=40,H=60,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -852,7 +852,7 @@ function routeClick(ll){
 // ---------- trips animation ----------
 const TR=D.trips.map((t,i)=>({p:t.p,t:t.t,dur:t.t[t.t.length-1],off:(i*137.5)%900,h:0}));
 
-const SPEED=60,TRAIL=50;
+const SPEED=36,TRAIL=40;
 function posAt(tr,s){const t=tr.t;if(s<=0)return 0;if(s>=tr.dur)return t.length-1;let lo=0,hi=t.length-1;while(hi-lo>1){const m=(lo+hi)>>1;t[m]<=s?lo=m:hi=m}return lo+(s-t[lo])/Math.max(1e-6,t[hi]-t[lo])}
 function interp(tr,f){const i=Math.floor(f),a=tr.p[i],b=tr.p[Math.min(i+1,tr.p.length-1)],r=f-i;return[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]}
 let simClock=0,lastNow=0;
@@ -870,7 +870,7 @@ let lastDash=-1,lastTrip=0,lastPulse=0;
 function loop(now){
   if(cur==='v1'&&m1Ready&&pulse1&&now-lastPulse>40){lastPulse=now;const k=(Math.sin(now/520)+1)/2,ph=(now/1600)%1;
     }
-  if(cur==='v2'&&m2Ready){const d=Math.floor(now/70)%DASH.length;if(d!==lastDash&&show.corr){map2.setPaintProperty('corr-flow','line-dasharray',DASH[d]);lastDash=d}
+  if(cur==='v2'&&m2Ready){const d=Math.floor(now/150)%DASH.length;if(d!==lastDash&&show.corr){map2.setPaintProperty('corr-flow','line-dasharray',DASH[d]);lastDash=d}
     zoomFactors();if((show.trips||show.ctrips)&&!routeActive&&now-lastTrip>60){tripFrame(now);lastTrip=now}else if(routeActive)lastNow=0
     if(playing){const t=Math.min(15,(now-playT0)/1000*1.5);setT(t);if(t>=15){playing=false;$('bplay').textContent='▶ Play'}}}
   requestAnimationFrame(loop)}
