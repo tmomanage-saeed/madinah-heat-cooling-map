@@ -393,10 +393,11 @@ function renderLegend1(){const x=layerOn;let h='';
   if(x==='heat')h=`<h4>Land surface temperature</h4>${[7,6,5,4,3,2,1].map(k=>`<div class="lg"><span class="sw" style="background:${HEAT_COL[k]}"></span>${HEAT_LBL(k)}</div>`).join('')}`;
   else if(x==='prio')h=`<h4>Cooling priority</h4>${[5,4,3,2,1].map(k=>`<div class="lg"><span class="sw" style="background:${CPI_COL[k]}"></span>${CPI_LBL[k]}</div>`).join('')}`;
   else if(x){const st=STEPS.find(z=>z.k===x);h=`<h4>${st.t}</h4><div class="ramp" style="background:${st.sw}"></div><div class="rampl"><span>${x==='walk'?'few people':'low'}</span><span>${x==='walk'?'many':'high'}</span></div>`+(x==='walk'?`<div class="lg"><span class="sw l" style="background:#fff7d6"></span>Busy street (width = people)</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian way</div>`:'')}
-  $('lg1').innerHTML=h+`${h?'<div class="sep"></div>':''}<div class="lg"><span class="sw c" style="background:${TREE}99;border:1px solid #bbf7d0"></span>🌳 Proposed tree (53 m² crown)</div>
-  <div class="lg"><span class="sw" style="background:radial-gradient(#f0fdf4,#4ade80 45%,rgba(22,163,74,.2))"></span>🌳 New tree hotspot (zoom in)</div>${etOn?`<div class="lg"><span class="sw c" style="background:#14532d;border:1px solid #86efac"></span>🌲 Existing tree canopy (${fmt(ET.n)})</div>`:''}
+  const tOn=shadeOpt==='tree'||shadeOpt==='both',cats=Object.entries(CAT).filter(([k])=>cat1On.has(k));
+  $('lg1').innerHTML=h+`${h?'<div class="sep"></div>':''}${tOn?`<div class="lg"><span class="sw c" style="background:${TREE}99;border:1px solid #bbf7d0"></span>🌳 Proposed tree (53 m² crown)</div>
+  <div class="lg"><span class="sw" style="background:radial-gradient(#f0fdf4,#4ade80 45%,rgba(22,163,74,.2))"></span>🌳 New tree hotspot (zoom in)</div>`:''}${etOn?`<div class="lg"><span class="sw c" style="background:#14532d;border:1px solid #86efac"></span>🌲 Existing tree canopy (${fmt(ET.n)})</div>`:''}
   <div class="lg"><span class="sw" style="background:rgba(34,197,94,.08);border:2px solid #4ade80"></span>Madinah boundary</div>
-  <div class="sep"></div>${Object.values(CAT).map(v=>`<div class="lg"><span class="sw c" style="background:${v.c}"></span>${v.l}</div>`).join('')}`}
+  ${cats.length?'<div class="sep"></div>':''}${cats.map(([k,v])=>`<div class="lg"><span class="sw c" style="background:${v.c}"></span>${v.l}</div>`).join('')}`}
 // ===================== MAP 1 =====================
 const map1=mkMap('map1');
 let m1Ready=false,cat1On=new Set(),topCat='all',pulse1=false,shadeOpt='none',uelOn=new Set(['p','j','c','w']),sMin=55;
@@ -526,13 +527,13 @@ function sitePopup(p,ll){
 }
 function applyCat1(){if(!m1Ready)return;const f=['in',['get','cat'],['literal',[...cat1On]]];
   ['sites1','perim-fill','perim-line'].forEach(l=>map1.setFilter(l,f));
-  map1.setLayoutProperty('parks1','visibility',cat1On.has('Park')&&$('t1').querySelector('[data-k=parks1]').checked?'visible':'none')}
+  map1.setLayoutProperty('parks1','visibility',cat1On.has('Park')&&$('t1').querySelector('[data-k=parks1]').checked?'visible':'none');renderLegend1()}
 function syncShadeUI(){const u=shadeOpt==='umb'||shadeOpt==='both',t=shadeOpt==='tree'||shadeOpt==='both';
   ['opt','opt2'].forEach(j=>$(j).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.o===shadeOpt)));
   document.querySelectorAll('.umbonly').forEach(e=>e.remove());
   $('optTop').querySelectorAll('button[data-t=tree]').forEach(x=>{const on=t;x.classList.toggle('on',on);x.querySelector('i').textContent=on?'ON':'OFF'})}
 function applyShade(){if(!m1Ready)return;const u=shadeOpt==='umb'||shadeOpt==='both',t=shadeOpt==='tree'||shadeOpt==='both';
-  ['tree','stree','streeheat'].forEach(l=>map1.setLayoutProperty(l,'visibility',t?'visible':'none'));
+  ['tree','stree','streeheat'].forEach(l=>map1.setLayoutProperty(l,'visibility',t?'visible':'none'));renderLegend1();
   toast(shadeOpt==='none'?'Trees hidden':`${t?'🌳 '+fmt(P.tot_tree)+' trees':''}${map1.getZoom()<13.5?' · zoom in for exact spots':''}`)}
 function toggle1(k,on){if(!m1Ready)return;const v=on?'visible':'none';
   if(k==='pulse'){pulse1=on;return}
@@ -895,12 +896,32 @@ $('b3d').onclick=()=>{if(cur==='v1'){is3D1=!is3D1;$('b3d').classList.toggle('on'
   else{is3D2=!is3D2;$('b3d').classList.toggle('on',is3D2);applyShow2();map2&&map2.easeTo({pitch:is3D2?55:0,duration:1200})}};
 function applyBase(){[map1,map2].forEach(m=>{if(!m||!m.getLayer('sat')||!m.getLayer('lbl'))return;m.setLayoutProperty('sat','visibility',base==='sat'?'visible':'none');m.setLayoutProperty('dark','visibility',base==='dark'?'visible':'none');m.setPaintProperty('lbl','raster-opacity',base==='sat'?0.6:0.85)})}
 $('base').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('base').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');base=b.dataset.b;applyBase()});
-$('btour').onclick=async()=>{const m=cur==='v1'?map1:map2;if(!m)return;
-  const stops=cur==='v1'?D.top.all.filter(s=>!/النبوي/.test(s.name)).slice(0,6).map((s,i)=>({c:[s.lon,s.lat],z:17,t:`#${i+1} ${s.name||CAT[s.cat].l} · score ${s.score}`,id:s.id}))
-    :[{c:D.haram,z:14.6,t:'Masjid an‑Nabawi: the dominant pedestrian attractor'},...D.hot.features.slice(0,4).map((f,i)=>{const r=f.geometry.coordinates[0][0];let x=0,y=0;r.forEach(p=>{x+=p[0];y+=p[1]});return{c:[x/r.length,y/r.length],z:14.2,t:`Movement hotspot #${i+1} · ${f.properties.a} km²`}})];
+function tourStops1(){const B=11,W=LK.w,H=LK.h,bl=[];
+  for(let r0=0;r0+B<=H;r0+=B)for(let c0=0;c0+B<=W;c0+=B){let n=0,sp=0,sh=0,cn=[0,0,0,0,0,0];
+    for(let r=r0;r<r0+B;r++)for(let c=c0;c<c0+B;c++){const i=r*W+c,h=LK.h_[i];if(h===0||h===255||!LK.c[i])continue;n++;sp+=LK.p[i];sh+=h;cn[LK.c[i]]++}
+    if(n>=0.8*B*B)bl.push({r0,c0,n,p:sp/n,h:sh/n,cn})}
+  const cen=(r,c)=>{const x=LK.gt[0]+(c+0.5)*LK.gt[1],y=LK.gt[2]+(r+0.5)*LK.gt[3];return[x*180/20037508.34,Math.atan(Math.exp(y/6378137))*360/Math.PI-90]};
+  const pick=(b,cls,lo)=>{let best=null,bv=0;for(let r=b.r0;r<b.r0+B;r++)for(let c=b.c0;c<b.c0+B;c++){const i=r*W+c;if(LK.c[i]!==cls)continue;
+      let k=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const j=(r+dr)*W+c+dc;if(LK.c[j]===cls)k++}const v=k*1000+(lo?255-LK.p[i]:LK.p[i]);if(v>bv){bv=v;best=cen(r,c)}}return best};
+  const used=[],far=(b,d)=>used.every(u=>Math.hypot(u.r0-b.r0,u.c0-b.c0)>=d*B),out=[];
+  const take=(list,cls,k,lo,lab)=>{let i=0;for(const b of list){if(i>=k)break;if(!far(b,3))continue;const c=pick(b,cls,lo);if(!c)continue;used.push(b);i++;out.push({c,cls,t:lab(i,b)})}};
+  take(bl.filter(b=>b.cn[1]>=0.6*b.n).sort((a,b)=>a.h-b.h||a.p-b.p),1,1,true,(i,b)=>`Coolest area · ${HEAT_LBL(Math.round(b.h))} · ${CPI_LBL[1]} priority`);
+  take(bl.filter(b=>b.cn[5]>0).sort((a,b)=>b.cn[5]-a.cn[5]||b.p-a.p),5,3,false,(i,b)=>`${CPI_LBL[5]} area ${i} of 3 · ${HEAT_LBL(Math.round(b.h))}`);
+  take(bl.filter(b=>b.cn[4]>0).sort((a,b)=>b.cn[4]-a.cn[4]||b.p-a.p),4,2,false,(i,b)=>`${CPI_LBL[4]} area ${i} of 2 · ${HEAT_LBL(Math.round(b.h))}`);
+  take(bl.filter(b=>b.cn[3]>0).sort((a,b)=>b.cn[3]-a.cn[3]||b.p-a.p),3,1,false,(i,b)=>`${CPI_LBL[3]} area · ${HEAT_LBL(Math.round(b.h))}`);
+  return out}
+let touring=false;
+$('btour').onclick=async()=>{const m=cur==='v1'?map1:map2;if(!m||touring)return;touring=true;$('btour').classList.add('on');
+  if(cur==='v1'){if(layerOn!=='prio'){layerOn='prio';renderSteps();applyLayer()}document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove());
+    m.flyTo({center:D.haram,zoom:11.4,pitch:50,bearing:-15,duration:2200,essential:true});toast('Cooling priority tour');await new Promise(r=>m.once('moveend',r));await new Promise(r=>setTimeout(r,900));
+    let br=-25;for(const s of tourStops1()){toast(s.t);br+=18;m.flyTo({center:s.c,zoom:15.3,pitch:60,bearing:br,duration:3200,essential:true});await new Promise(r=>m.once('moveend',r));
+      const p=lookAt(s.c[0],s.c[1]);if(p&&p.c>=1)new maplibregl.Popup({maxWidth:'330px'}).setLngLat(s.c).setHTML(`<div class="pp"><div class="s" style="margin-bottom:4px"><b>${s.t}</b></div>${priorityCard(p)}</div>`).addTo(m);
+      m.easeTo({bearing:br+25,duration:4200,essential:true});await new Promise(r=>setTimeout(r,4400));document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove())}
+    m.flyTo({center:D.haram,zoom:11.6,pitch:40,bearing:-12,duration:2500});touring=false;$('btour').classList.remove('on');return}
+  const stops=[{c:D.haram,z:14.6,t:'Masjid an‑Nabawi: the dominant pedestrian attractor'},...D.hot.features.slice(0,4).map((f,i)=>{const r=f.geometry.coordinates[0][0];let x=0,y=0;r.forEach(p=>{x+=p[0];y+=p[1]});return{c:[x/r.length,y/r.length],z:14.2,t:`Movement hotspot #${i+1} · ${f.properties.a} km²`}})];
   for(const s of stops){toast(s.t);m.flyTo({center:s.c,zoom:s.z,pitch:58,bearing:Math.random()*60-30,duration:2600,essential:true});await new Promise(r=>m.once('moveend',r));
     if(cur==='v1'&&s.id!=null){const f=D.sites.features[s.id];sitePopup(f.properties,f.geometry.coordinates)}await new Promise(r=>setTimeout(r,2600));document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove())}
-  m.flyTo({center:D.haram,zoom:cur==='v1'?11.6:13,pitch:40,bearing:-12,duration:2500})};
+  m.flyTo({center:D.haram,zoom:13,pitch:40,bearing:-12,duration:2500});touring=false;$('btour').classList.remove('on')};
 $('bpng').onclick=()=>{const m=cur==='v1'?map1:map2;if(!m)return;
   m.once('render',()=>{const src=m.getCanvas(),W=src.width,H=src.height,r=W/src.clientWidth;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,0,0);
     g.fillStyle='rgba(11,16,22,.88)';g.fillRect(0,0,W,70*r);g.fillStyle='#e8eef5';g.font=`800 ${22*r}px Inter`;g.fillText(cur==='v1'?'Madinah · Priority Areas for Cooling':'Madinah · Major Pedestrian Movement Patterns',18*r,32*r);

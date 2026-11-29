@@ -74,5 +74,48 @@ function calcTable(p){const W=P.weights,V=[['Land surface temp.',(p.h-1)/6*100,W
    <tr class="tot"><td>Priority score</td><td></td><td></td><td>${fmt(tot,1)} / 100</td></tr></table>
    <div class="s" style="margin-top:4px">Tree canopy within 75 m: <b>${fmt(p.e*100,0)} %</b> (30 % = fully shaded)</div>`}
 // full priority card for one spot""")
+# 3D tour (Map 01): area-based, no buildings / parks. Coolest area first, then the 3 strongest Critical
+# areas, then 2 Very High, then 1 High, then back to the city overview. Areas = ~1 km blocks of the
+# click-lookup grid; each stop is the most typical cell of the target class inside the chosen block.
+R("""$('btour').onclick=async()=>{const m=cur==='v1'?map1:map2;if(!m)return;
+  const stops=cur==='v1'?D.top.all.filter(s=>!/النبوي/.test(s.name)).slice(0,6).map((s,i)=>({c:[s.lon,s.lat],z:17,t:`#${i+1} ${s.name||CAT[s.cat].l} · score ${s.score}`,id:s.id}))
+    :""", """function tourStops1(){const B=11,W=LK.w,H=LK.h,bl=[];
+  for(let r0=0;r0+B<=H;r0+=B)for(let c0=0;c0+B<=W;c0+=B){let n=0,sp=0,sh=0,cn=[0,0,0,0,0,0];
+    for(let r=r0;r<r0+B;r++)for(let c=c0;c<c0+B;c++){const i=r*W+c,h=LK.h_[i];if(h===0||h===255||!LK.c[i])continue;n++;sp+=LK.p[i];sh+=h;cn[LK.c[i]]++}
+    if(n>=0.8*B*B)bl.push({r0,c0,n,p:sp/n,h:sh/n,cn})}
+  const cen=(r,c)=>{const x=LK.gt[0]+(c+0.5)*LK.gt[1],y=LK.gt[2]+(r+0.5)*LK.gt[3];return[x*180/20037508.34,Math.atan(Math.exp(y/6378137))*360/Math.PI-90]};
+  const pick=(b,cls,lo)=>{let best=null,bv=0;for(let r=b.r0;r<b.r0+B;r++)for(let c=b.c0;c<b.c0+B;c++){const i=r*W+c;if(LK.c[i]!==cls)continue;
+      let k=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const j=(r+dr)*W+c+dc;if(LK.c[j]===cls)k++}const v=k*1000+(lo?255-LK.p[i]:LK.p[i]);if(v>bv){bv=v;best=cen(r,c)}}return best};
+  const used=[],far=(b,d)=>used.every(u=>Math.hypot(u.r0-b.r0,u.c0-b.c0)>=d*B),out=[];
+  const take=(list,cls,k,lo,lab)=>{let i=0;for(const b of list){if(i>=k)break;if(!far(b,3))continue;const c=pick(b,cls,lo);if(!c)continue;used.push(b);i++;out.push({c,cls,t:lab(i,b)})}};
+  take(bl.filter(b=>b.cn[1]>=0.6*b.n).sort((a,b)=>a.h-b.h||a.p-b.p),1,1,true,(i,b)=>`Coolest area · ${HEAT_LBL(Math.round(b.h))} · ${CPI_LBL[1]} priority`);
+  take(bl.filter(b=>b.cn[5]>0).sort((a,b)=>b.cn[5]-a.cn[5]||b.p-a.p),5,3,false,(i,b)=>`${CPI_LBL[5]} area ${i} of 3 · ${HEAT_LBL(Math.round(b.h))}`);
+  take(bl.filter(b=>b.cn[4]>0).sort((a,b)=>b.cn[4]-a.cn[4]||b.p-a.p),4,2,false,(i,b)=>`${CPI_LBL[4]} area ${i} of 2 · ${HEAT_LBL(Math.round(b.h))}`);
+  take(bl.filter(b=>b.cn[3]>0).sort((a,b)=>b.cn[3]-a.cn[3]||b.p-a.p),3,1,false,(i,b)=>`${CPI_LBL[3]} area · ${HEAT_LBL(Math.round(b.h))}`);
+  return out}
+let touring=false;
+$('btour').onclick=async()=>{const m=cur==='v1'?map1:map2;if(!m||touring)return;touring=true;$('btour').classList.add('on');
+  if(cur==='v1'){if(layerOn!=='prio'){layerOn='prio';renderSteps();applyLayer()}document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove());
+    m.flyTo({center:D.haram,zoom:11.4,pitch:50,bearing:-15,duration:2200,essential:true});toast('Cooling priority tour');await new Promise(r=>m.once('moveend',r));await new Promise(r=>setTimeout(r,900));
+    let br=-25;for(const s of tourStops1()){toast(s.t);br+=18;m.flyTo({center:s.c,zoom:15.3,pitch:60,bearing:br,duration:3200,essential:true});await new Promise(r=>m.once('moveend',r));
+      const p=lookAt(s.c[0],s.c[1]);if(p&&p.c>=1)new maplibregl.Popup({maxWidth:'330px'}).setLngLat(s.c).setHTML(`<div class="pp"><div class="s" style="margin-bottom:4px"><b>${s.t}</b></div>${priorityCard(p)}</div>`).addTo(m);
+      m.easeTo({bearing:br+25,duration:4200,essential:true});await new Promise(r=>setTimeout(r,4400));document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove())}
+    m.flyTo({center:D.haram,zoom:11.6,pitch:40,bearing:-12,duration:2500});touring=false;$('btour').classList.remove('on');return}
+  const stops=""")
+# Map 01 legend lists only what is switched on: proposed trees only when New trees is ON, and only the
+# place categories whose chip is ON (all off by default -> no place rows).
+R("""  $('lg1').innerHTML=h+`${h?'<div class="sep"></div>':''}<div class="lg"><span class="sw c" style="background:${TREE}99;border:1px solid #bbf7d0"></span>🌳 Proposed tree (53 m² crown)</div>
+  <div class="lg"><span class="sw" style="background:radial-gradient(#f0fdf4,#4ade80 45%,rgba(22,163,74,.2))"></span>🌳 New tree hotspot (zoom in)</div>${etOn""",
+  """  const tOn=shadeOpt==='tree'||shadeOpt==='both',cats=Object.entries(CAT).filter(([k])=>cat1On.has(k));
+  $('lg1').innerHTML=h+`${h?'<div class="sep"></div>':''}${tOn?`<div class="lg"><span class="sw c" style="background:${TREE}99;border:1px solid #bbf7d0"></span>🌳 Proposed tree (53 m² crown)</div>
+  <div class="lg"><span class="sw" style="background:radial-gradient(#f0fdf4,#4ade80 45%,rgba(22,163,74,.2))"></span>🌳 New tree hotspot (zoom in)</div>`:''}${etOn""")
+R("""  <div class="sep"></div>${Object.values(CAT).map(v=>`<div class="lg"><span class="sw c" style="background:${v.c}"></span>${v.l}</div>`).join('')}`}""",
+  """  ${cats.length?'<div class="sep"></div>':''}${cats.map(([k,v])=>`<div class="lg"><span class="sw c" style="background:${v.c}"></span>${v.l}</div>`).join('')}`}""")
+R("""  map1.setLayoutProperty('parks1','visibility',cat1On.has('Park')&&$('t1').querySelector('[data-k=parks1]').checked?'visible':'none')}""",
+  """  map1.setLayoutProperty('parks1','visibility',cat1On.has('Park')&&$('t1').querySelector('[data-k=parks1]').checked?'visible':'none');renderLegend1()}""")
+R("""  ['tree','stree','streeheat'].forEach(l=>map1.setLayoutProperty(l,'visibility',t?'visible':'none'));""",
+  """  ['tree','stree','streeheat'].forEach(l=>map1.setLayoutProperty(l,'visibility',t?'visible':'none'));renderLegend1();""")
+R("""  m.flyTo({center:D.haram,zoom:cur==='v1'?11.6:13,pitch:40,bearing:-12,duration:2500})};""",
+  """  m.flyTo({center:D.haram,zoom:13,pitch:40,bearing:-12,duration:2500});touring=false;$('btour').classList.remove('on')};""")
 open(DST, 'w', encoding='utf-8').write(s)
 print('ok existing')
