@@ -152,7 +152,7 @@ body.nopanel aside{transform:translateX(-100%)}body.nopanel .map{left:0}body.nop
 
 /* ===== v4 layer steps ===== */
 .toast{top:138px!important;background:#fff!important;color:#1f2a1f;border-color:#2e7d32!important}
-.mopt3{top:62px!important}
+.mopt3{top:62px!important}.mopt4{top:110px!important}
 .onoff button.on[data-t=etree]{background:#e3efe1;border-color:#14532d;color:#14532d}.onoff button.on[data-t=etree] i{background:#14532d;color:#fff}
 .steps{display:flex;flex-direction:column;gap:6px}
 .step{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
@@ -247,10 +247,11 @@ table.plan tr.tot td{color:var(--g);border-top:2px solid var(--g2)}
       <li><b>Click</b> any spot to see why it is a priority</li>
     </ul>
     <div class="onoff" id="optTop"><button data-t="tree" class="on">🌳 New trees <i>ON</i></button><button data-t="etree">🌲 Existing trees <i>OFF</i></button></div>
+    <button class="btn" id="boff1b" style="margin:4px 0 10px">⊘ All layers off</button>
     <div class="kpis" id="k1"></div>
     <h3>Layer by layer</h3>
     <div class="steps" id="steps"></div>
-    <h3>Tree plan <button class="btn" id="bcsv" style="padding:4px 8px;font-size:11px">⤓ CSV</button></h3>
+    <h3>Tree plan</h3>
     <div class="card">
       <div class="big2">
         <b id="nU" style="display:none">0</b>
@@ -277,6 +278,7 @@ table.plan tr.tot td{color:var(--g);border-top:2px solid var(--g2)}
   <button class="ptog" title="Hide / show panel">◀</button>
   <div class="seg mopt" id="opt2"><button data-o="tree" class="on">🌳 New trees</button><button data-o="none">Off</button></div>
   <div class="seg mopt mopt3" id="opt3"><button data-e="1">🌲 Existing trees</button></div>
+  <div class="seg mopt mopt4" id="opt4"><button id="boff1">⊘ All layers off</button></div>
   <div class="legend" id="lg1"></div>
 </section>
 
@@ -531,6 +533,8 @@ function syncShadeUI(){const u=shadeOpt==='umb'||shadeOpt==='both',t=shadeOpt===
 function applyShade(){if(!m1Ready)return;const u=shadeOpt==='umb'||shadeOpt==='both',t=shadeOpt==='tree'||shadeOpt==='both';
   ['tree','stree','streeheat'].forEach(l=>map1.setLayoutProperty(l,'visibility',t?'visible':'none'));renderLegend1();
   toast(shadeOpt==='none'?'Trees hidden':`${t?'🌳 '+fmt(P.tot_tree)+' trees':''}${map1.getZoom()<13.5?' · zoom in for exact spots':''}`)}
+function allOff1(){layerOn=null;renderSteps();applyLayer();shadeOpt='none';syncShadeUI();applyShade();etOn=false;applyET();cat1On.clear();$('cat1').querySelectorAll('.chip').forEach(c=>c.classList.add('off'));applyCat1();$('t1').querySelectorAll('input').forEach(i=>{i.checked=false;toggle1(i.dataset.k,false)});document.querySelectorAll('.maplibregl-popup').forEach(x=>x.remove());renderLegend1();toast('All layers off')}
+$('boff1').onclick=allOff1;$('boff1b').onclick=allOff1;
 function toggle1(k,on){if(!m1Ready)return;const v=on?'visible':'none';
   if(k==='pulse'){pulse1=on;return}
   ({perim:['perim-fill','perim-line'],fp:['fp'],walk1:['walk1'],parks1:['parks1'],cross1:['cross1'],suit:['suit'],umbheat:['umbheat']}[k]||[]).forEach(l=>map1.setLayoutProperty(l,'visibility',v))}
@@ -573,11 +577,7 @@ map1.on('load',()=>{
   setTimeout(()=>{const L=$('loader');if(L){L.style.opacity=0;L.style.pointerEvents='none';setTimeout(()=>L.remove(),700)}map1.easeTo({center:[D.haram[0]+0.005,D.haram[1]-0.01],zoom:11.6,pitch:35,bearing:-12,duration:3200})},600);
 });
 renderLegend1();
-$('bcsv').onclick=()=>{
-  const rows=[['Rank','Category','Name','Score','Zone m2','Trees (53 m2 crown)']];
-  P.top.forEach((r,i)=>rows.push([i+1,r.cat,r.name,r.score,r.zone_m2,r.trees]));
-  const csv='﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Madinah_Action_Requirement_Plan_top40.csv';a.click()};
+
 
 // ===================== MAP 2 =====================
 let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={sites2:false,sM:false,sB:false,sL:false,ctrips:true,umb2:false,stree2:false,cmin:false,trips:true,corr:true,catch:false,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};

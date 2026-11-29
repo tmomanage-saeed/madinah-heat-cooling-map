@@ -84,5 +84,21 @@ R("const TR=D.trips.map((t,i)=>({p:t.p,t:t.t,dur:t.t[t.t.length-1],off:(i*137.5)
   "if(D.quba)D.quba.forEach(p0=>[0,1].forEach(dir=>{const base=dir?p0.slice().reverse():p0;for(let k=0;k<110;k++){const sp=SPEED_MS*(0.8+0.4*Math.random()),jx=(Math.random()-0.5)*0.00007,jy=(Math.random()-0.5)*0.00006,p=base.map(c=>[c[0]+jx,c[1]+jy]),t=[0];"
   "for(let i=1;i<p.length;i++)t.push(t[i-1]+Math.hypot((p[i][0]-p[i-1][0])*101200,(p[i][1]-p[i-1][1])*110900)/sp);const dur=t[t.length-1];TR.push({p,t,dur,off:Math.random()*(dur+120),h:0})}}));")
 
+# ---------- Map 01: CSV button removed; "All layers off" button (map + panel) ----------
+R('<h3>Tree plan <button class="btn" id="bcsv" style="padding:4px 8px;font-size:11px">⤓ CSV</button></h3>', '<h3>Tree plan</h3>')
+RX(r"\$\('bcsv'\)\.onclick=\(\)=>\{.*?a\.click\(\)\};", "")
+R('<div class="seg mopt mopt3" id="opt3"><button data-e="1">🌲 Existing trees</button></div>',
+  '<div class="seg mopt mopt3" id="opt3"><button data-e="1">🌲 Existing trees</button></div>\n'
+  '  <div class="seg mopt mopt4" id="opt4"><button id="boff1">⊘ All layers off</button></div>')
+R('.mopt3{top:62px!important}', '.mopt3{top:62px!important}.mopt4{top:110px!important}')
+R('<div class="kpis" id="k1"></div>', '<button class="btn" id="boff1b" style="margin:4px 0 10px">⊘ All layers off</button>\n    <div class="kpis" id="k1"></div>')
+R("function toggle1(k,on){",
+  "function allOff1(){layerOn=null;renderSteps();applyLayer();shadeOpt='none';syncShadeUI();applyShade();etOn=false;applyET();"
+  "cat1On.clear();$('cat1').querySelectorAll('.chip').forEach(c=>c.classList.add('off'));applyCat1();"
+  "$('t1').querySelectorAll('input').forEach(i=>{i.checked=false;toggle1(i.dataset.k,false)});"
+  "document.querySelectorAll('.maplibregl-popup').forEach(x=>x.remove());renderLegend1();toast('All layers off')}\n"
+  "$('boff1').onclick=allOff1;$('boff1b').onclick=allOff1;\n"
+  "function toggle1(k,on){")
+
 open(P, 'w', encoding='utf-8').write(s)
 print('ok map2 clean')
