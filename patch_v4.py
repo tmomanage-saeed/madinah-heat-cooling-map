@@ -254,9 +254,9 @@ R("stree2:true,cmin", "stree2:false,cmin")
 R("""<div class="s">Land surface <b style="color:${HEAT_COL[p.h]}">${HEAT_LBL(p.h)}</b> · higher than ${Math.min(99,pct)} % of streets</div>""",
   """<div class="s">Land surface temperature: <b style="color:${HEAT_COL[p.h]}">${HEAT_LBL(p.h)}</b></div><div class="s">More urgent than <b>${Math.min(99,pct)} %</b></div>""")
 
-# ---------- map 2: all points off by default (bus/mall points, walking pedestrians) ----------
-R("show={ctrips:true,umb2:false,", "show={sites2:false,ctrips:false,umb2:false,")
-R("cmin:true,trips:true,", "cmin:true,trips:false,")
+# ---------- map 2: bus/mall points off by default; walking pedestrians on (as in v3) ----------
+R("show={ctrips:true,umb2:false,", "show={sites2:false,ctrips:true,umb2:false,")   # walkers on (user: as in v3)
+R("cmin:true,trips:true,", "cmin:true,trips:true,")
 R("const T2=[['pmi','Pedestrian movement (colour)'],", "const T2=[['pmi','Pedestrian movement (colour)'],['sites2','Bus stations / stops and malls'],")
 R("vis('hex2',false);", "vis('hex2',false);vis('sites2',show.sites2);")
 
