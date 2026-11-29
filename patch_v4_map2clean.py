@@ -77,5 +77,12 @@ R("const p=hexAt(e.lngLat.lng,e.lngLat.lat);",
   "if(best){const k=best.properties.cat,nm={Mosque:'Mosque',Bus:'Bus station / stop',Mall:'Shopping mall'}[k];new maplibregl.Popup({maxWidth:'260px'}).setLngLat(best.geometry.coordinates).setHTML(`<div class=\"pp\"><h5>${PI[k]} ${best.properties.name||nm}</h5><div class=\"s\" style=\"color:${CAT[k].c}\">${nm}</div></div>`).addTo(map2);return}}"
   "const p=hexAt(e.lngLat.lng,e.lngLat.lat);")
 
+# ---------- 3rd round: Quba <-> Masjid an-Nabawi walkway, many walkers both ways at random spacing ----------
+# paths from quba_walk.py (two parallel footways of Quba Avenue); speed 0.8-1.2 x walking speed, 3-4 m side jitter
+R("const TR=D.trips.map((t,i)=>({p:t.p,t:t.t,dur:t.t[t.t.length-1],off:(i*137.5)%900,h:0}));",
+  "const TR=D.trips.map((t,i)=>({p:t.p,t:t.t,dur:t.t[t.t.length-1],off:(i*137.5)%900,h:0}));\n"
+  "if(D.quba)D.quba.forEach(p0=>[0,1].forEach(dir=>{const base=dir?p0.slice().reverse():p0;for(let k=0;k<110;k++){const sp=SPEED_MS*(0.8+0.4*Math.random()),jx=(Math.random()-0.5)*0.00007,jy=(Math.random()-0.5)*0.00006,p=base.map(c=>[c[0]+jx,c[1]+jy]),t=[0];"
+  "for(let i=1;i<p.length;i++)t.push(t[i-1]+Math.hypot((p[i][0]-p[i-1][0])*101200,(p[i][1]-p[i-1][1])*110900)/sp);const dur=t[t.length-1];TR.push({p,t,dur,off:Math.random()*(dur+120),h:0})}}));")
+
 open(P, 'w', encoding='utf-8').write(s)
 print('ok map2 clean')
