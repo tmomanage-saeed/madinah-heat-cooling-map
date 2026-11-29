@@ -29,7 +29,7 @@ v = np.clip(sm / hi, 0, 1)
 valid = mask & (v > 0.03)
 # PMI colours (Very Low -> Very High) as a continuous ramp
 # colours reversed on client request (Very Low = gold, Very High = deep purple); opacity still rises with movement
-stops = [(0.0, "#ffd166", 0), (0.06, "#ffd166", 70), (0.25, "#ec6a4c", 150), (0.45, "#a3307e", 190), (0.7, "#5b2a86", 215), (1.0, "#2a2350", 235)]
+stops = [(0.0, "#ffd166", 0), (0.06, "#ffd166", 160), (0.25, "#ec6a4c", 175), (0.45, "#a3307e", 190), (0.7, "#5b2a86", 215), (1.0, "#2a2350", 235)]
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 xs = [s[0] for s in stops]
 src = mem(); src.GetRasterBand(1).WriteArray(np.where(valid, v, -1).astype(np.float32))
