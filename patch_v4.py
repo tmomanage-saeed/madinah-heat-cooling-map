@@ -222,16 +222,17 @@ R("'Open-source analysis · OSM (Geofabrik) · network walk model · '", "'Surfa
 
 
 # ---------- map 2: pedestrian movement colour surface + coloured corridors ----------
-R("hex2:false,hot:true", "hex2:false,pmi:true,hot:false")
+R("hex2:false,hot:true", "hex2:false,pmi:true,hot:false")   # old hexagon hotspot outlines off (circle-based); the PMI surface is the hotspot
 R("    map2.addLayer({id:'hot',type:'line',source:'hot',", """    if(D.layers.pmi){map2.addSource('pmi2',{type:'image',url:D.layers.pmi.img,coordinates:D.layers.pmi.co});
       map2.addLayer({id:'pmi2',type:'raster',source:'pmi2',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],10,0.85,14,0.7,16.5,0.4],'raster-fade-duration':0}},'lbl')}
     map2.addLayer({id:'hot',type:'line',source:'hot',""")
-R("paint:{'line-color':['match',['get','k'],'ped','#7dd3fc','#ffffff'],'line-opacity':0.9,", "paint:{'line-color':['interpolate',['linear'],['get','p'],0.2,'#c084fc',0.4,'#f472b6',0.5,'#fb923c',0.62,'#fde047'],'line-opacity':0.95,")
+# corridors keep the v3 white / blue colours (user: Map 02 the same as v3, only no circles)
+# R("paint:{'line-color':['match',['get','k'],'ped','#7dd3fc','#ffffff'],'line-opacity':0.9,", "paint:{'line-color':['interpolate',['linear'],['get','p'],0.2,'#c084fc',0.4,'#f472b6',0.5,'#fb923c',0.62,'#fde047'],'line-opacity':0.95,")
 R("['stree2','Proposed street trees (zoom in)'],['cmin','Walking‑minute labels on map'],", "['pmi','Pedestrian movement (colour)'],['stree2','Proposed street trees (zoom in)'],['cmin','Walking‑minute labels on map'],")
 R("vis('hex2',show.hex2&&!is3D2);", "vis('hex2',false);if(map2.getLayer('pmi2'))vis('pmi2',show.pmi);")
 R("$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class=\"lg\">", "$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class=\"ramp\" style=\"background:linear-gradient(90deg,#2a2350,#5b2a86 25%,#a3307e 45%,#ec6a4c 70%,#ffd166)\"></div><div class=\"rampl\"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class=\"sep\"></div><div class=\"lg\">")
-R('<span class=\"sw l\" style=\"background:#fff\"></span>Busy street corridor (width = flow)</div><div class=\"lg\"><span class=\"sw l\" style=\"background:#7dd3fc\"></span>Footpath / pedestrian corridor</div>',
-  '<span class=\"sw l\" style=\"background:linear-gradient(90deg,#c084fc,#f472b6,#fb923c,#fde047)\"></span>Walking corridor (colour + width = people)</div>')
+# R('<span class=\"sw l\" style=\"background:#fff\"></span>Busy street corridor (width = flow)</div><div class=\"lg\"><span class=\"sw l\" style=\"background:#7dd3fc\"></span>Footpath / pedestrian corridor</div>',
+#   '<span class=\"sw l\" style=\"background:linear-gradient(90deg,#c084fc,#f472b6,#fb923c,#fde047)\"></span>Walking corridor (colour + width = people)</div>')
 
 # ---------- site points off by default (chip click shows them); "Land surface temperature" wording ----------
 R("cat1On=new Set(Object.keys(CAT))", "cat1On=new Set()")
@@ -250,12 +251,12 @@ s = s.replace("'Surface heat map · OpenStreetMap", "'Land surface temperature �
 
 # ---------- trees off by default; clearer rank line ----------
 R("pulse1=false,shadeOpt='tree'", "pulse1=false,shadeOpt='none'")
-R("stree2:true,cmin", "stree2:false,cmin")
+# Map 02 proposed street trees stay on (as in v3)
 R("""<div class="s">Land surface <b style="color:${HEAT_COL[p.h]}">${HEAT_LBL(p.h)}</b> · higher than ${Math.min(99,pct)} % of streets</div>""",
   """<div class="s">Land surface temperature: <b style="color:${HEAT_COL[p.h]}">${HEAT_LBL(p.h)}</b></div><div class="s">More urgent than <b>${Math.min(99,pct)} %</b></div>""")
 
-# ---------- map 2: bus/mall points off by default; walking pedestrians on (as in v3) ----------
-R("show={ctrips:true,umb2:false,", "show={sites2:false,ctrips:true,umb2:false,")   # walkers on (user: as in v3)
+# ---------- map 2: defaults as in v3 (bus/mall points, walkers, trees, hotspots on); only the circles are gone ----------
+R("show={ctrips:true,umb2:false,", "show={sites2:true,ctrips:true,umb2:false,")   # walkers on (user: as in v3)
 R("cmin:true,trips:true,", "cmin:true,trips:true,")
 R("const T2=[['pmi','Pedestrian movement (colour)'],", "const T2=[['pmi','Pedestrian movement (colour)'],['sites2','Bus stations / stops and malls'],")
 R("vis('hex2',false);", "vis('hex2',false);vis('sites2',show.sites2);")
