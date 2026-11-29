@@ -98,7 +98,7 @@ cut("(function(){\n  const c=S.cpi_km2,hiSites", "    <tr><td>Walking 1.1 m/s</t
   $('optTop').querySelectorAll('button').forEach(b=>b.onclick=()=>{shadeOpt=shadeOpt==='tree'?'none':'tree';syncShadeUI();applyShade()});
   $('cat1').innerHTML=Object.entries(CAT).map(([k,v])=>`<div class="chip" data-c="${k}"><span class="d" style="background:${v.c}"></span>${v.l} <span style="color:var(--mut)">${fmt(S.cats[k].n)}</span></div>`).join('');
   $('cat1').querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const k=ch.dataset.c;cat1On.has(k)?cat1On.delete(k):cat1On.add(k);ch.classList.toggle('off');applyCat1()});
-  const T=[['perim','Cooling perimeters around buildings',0],['fp','Building footprints',1],['walk1','Walkways / plazas',1],['parks1','Parks',1]];
+  const T=[['fp','Building footprints',1],['walk1','Walkways / plazas',1],['parks1','Parks',1]];
   $('t1').innerHTML=T.map(([k,l,on])=>`<label class="tg"><input type="checkbox" data-k="${k}" ${on?'checked':''}>${l}</label>`).join('');
   $('q1').oninput=()=>renderTop();
   $('t1').querySelectorAll('input').forEach(i=>i.onchange=()=>toggle1(i.dataset.k,i.checked));
