@@ -429,7 +429,7 @@ function treesInView(m,minz){if(m.getZoom()<minz)return EMPTY;const b=m.getBound
     for(const i of l){const x=ST.X[i],y=ST.Y[i];if(x>=b.getWest()&&x<=b.getEast()&&y>=b.getSouth()&&y<=b.getNorth())out.push({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[x,y]}})}}
   return{type:'FeatureCollection',features:out}}
 function bindTrees(m,src,minz){let t=0;const up=()=>{clearTimeout(t);t=setTimeout(()=>{const s=m.getSource(src);if(s)s.setData(treesInView(m,minz))},120)};m.on('moveend',up);up()}
-const TRC=(D.ctrips||[]).map((t,i)=>{const p=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<t.p.length;k+=2){const x=39.3+t.p[k]/1e5,y=24.2+t.p[k+1]/1e5;p.push([x,y]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+const TRC=(D.ctrips||[]).concat(D.swalk||[]).map((t,i)=>{const p=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<t.p.length;k+=2){const x=39.3+t.p[k]/1e5,y=24.2+t.p[k+1]/1e5;p.push([x,y]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const dur=Math.max(1,t.t[t.t.length-1]);return{p,t:t.t,dur,off:(i*97.31)%(dur+30),h:1,bb:[x0,y0,x1,y1]}});
 const SUIT_COL=['interpolate',['linear'],['get','s'],35,'#334155',55,'#f59e0b',75,'#22d3ee',95,'#a5f3fc'];
 // walking minutes from any spot (per-node times precomputed on the network)
@@ -580,7 +580,7 @@ renderLegend1();
 
 
 // ===================== MAP 2 =====================
-let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={sites2:false,sM:false,sB:false,sL:false,ctrips:true,umb2:false,stree2:false,cmin:false,trips:true,corr:true,catch:false,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};
+let map2=null,m2Ready=false,origin='h',T=15,playing=false,show={str:true,sites2:false,sM:false,sB:false,sL:false,ctrips:true,umb2:false,stree2:false,cmin:false,trips:true,corr:true,catch:false,hex2:false,pmi:true,hot:false,pcnet:false,pc:false,pcp:false};
 function initMap2(){if(map2)return;map2=mkMap('map2');
   map2.on('load',()=>{
     ['hex','hot','corr','catch','sites','pcnet'].forEach(k=>map2.addSource(k,{type:'geojson',data:D[k]}));
@@ -599,6 +599,9 @@ function initMap2(){if(map2)return;map2=mkMap('map2');
     map2.addLayer({id:'hot',type:'line',source:'hot',paint:{'line-color':'#ffd166','line-width':1.6,'line-dasharray':[2,1.5],'line-opacity':0.9}});
     map2.addLayer({id:'pcnet',type:'line',source:'pcnet',layout:{visibility:'none'},paint:{'line-color':['match',['get','w'],1,'#fde047','#c4b5fd'],'line-width':['interpolate',['linear'],['zoom'],13,0.5,18,2.5],'line-opacity':0.75}});
     map2.addLayer({id:'catch',type:'line',source:'catch',paint:{'line-width':['interpolate',['linear'],['zoom'],11,1,16,3.5],'line-opacity':0.9}});
+    if(D.streets){const o=D.streets.o,F=D.streets.l.map(r=>{const c=[];for(let i=1;i<r.length;i+=2)c.push([o[0]+r[i]/1e5,o[1]+r[i+1]/1e5]);return{type:'Feature',properties:{p:r[0]},geometry:{type:'LineString',coordinates:c}}});
+      map2.addSource('streets2',{type:'geojson',data:{type:'FeatureCollection',features:F}});
+      map2.addLayer({id:'streets2',type:'line',source:'streets2',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-opacity':['interpolate',['linear'],['get','p'],0,0.22,60,0.5,100,0.7],'line-width':['interpolate',['linear'],['zoom'],10,0.35,13,0.9,16,2.4]}},'lbl')}
     map2.addLayer({id:'corr-base',type:'line',source:'corr',paint:{'line-color':'#fff','line-opacity':0.16,'line-width':['interpolate',['linear'],['zoom'],11,['*',['get','p'],2.2],16,['*',['get','p'],8]]}});
     map2.addLayer({id:'corr-flow',type:'line',source:'corr',paint:{'line-color':['match',['get','k'],'ped','#7dd3fc','#ffffff'],'line-opacity':0.9,'line-width':['interpolate',['linear'],['zoom'],11,['*',['get','p'],1.6],16,['*',['get','p'],5]],'line-dasharray':[0,4,3]}});
     map2.addLayer({id:'ctrips',type:'line',source:'ctrips',layout:{'line-cap':'round'},paint:{'line-width':['interpolate',['linear'],['zoom'],11,1.1,16,3.2],'line-gradient':['interpolate',['linear'],['line-progress'],0,'rgba(103,232,249,0)',1,'rgba(165,243,252,0.9)']}});
@@ -643,7 +646,7 @@ function initMap2(){if(map2)return;map2=mkMap('map2');
   $('orig').innerHTML=Object.entries(ORIG).map(([k,v])=>`<button data-k="${k}" class="${k===origin?'on':''}">${v.l}</button>`).join('');
   $('orig').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('orig').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setOrigin(b.dataset.k);startPlay()});
   distRows($('d2'),[5,4,3,2,1].map(k=>({l:PMI_LBL[k],c:PMI_COL[k],v:S.pmi_counts[k],t:fmt(S.pmi_counts[k]*S.hex_km2,1)+' km²'})),Math.max(...Object.values(S.pmi_counts)));
-  const T2=[['pmi','Pedestrian movement (colour)'],['ctrips',`People walking across the city`],['trips','Pedestrians walking to the Haram'],['corr','Busy street corridors'],['sM','Mosques'],['sB','Bus stations / stops'],['sL','Shopping malls']];
+  const T2=[['pmi','Pedestrian movement (colour)'],['ctrips',`People walking across the city`],['trips','Pedestrians walking to the Haram'],['str','All streets of Madinah'],['corr','Busy street corridors'],['sM','Mosques'],['sB','Bus stations / stops'],['sL','Shopping malls']];
   $('t2').innerHTML=T2.map(([k,l])=>`<label class="tg"><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}>${l}</label>`).join('');
   $('t2').querySelectorAll('input').forEach(i=>i.onchange=()=>{show[i.dataset.k]=i.checked;applyShow2()});
   const pc=D.pc;
@@ -667,9 +670,9 @@ let playT0=0;function startPlay(){playing=true;playT0=performance.now();$('bplay
 $('bplay').onclick=()=>{if(playing){playing=false;$('bplay').textContent='▶ Play'}else startPlay()};
 function applyShow2(){if(!m2Ready)return;const vis=(l,on)=>map2.setLayoutProperty(l,'visibility',on?'visible':'none');
   vis('hex2',false);{const c=[show.sM&&'Mosque',show.sB&&'Bus',show.sL&&'Mall'].filter(Boolean),f=['in',['get','cat'],['literal',c]];show.sites2=c.length>0;['sites2h','sites2','sites2t'].forEach(l=>{map2.setFilter(l,f);vis(l,c.length>0)})}if(map2.getLayer('pmi2'))vis('pmi2',show.pmi);vis('hex2-3d',show.hex2&&is3D2);vis('hot',show.hot);vis('corr-base',show.corr);vis('corr-flow',show.corr);
-  vis('trips',show.trips);vis('ctrips',show.ctrips);vis('heads',show.trips||show.ctrips);vis('heads-fig',show.trips||show.ctrips);vis('catch',show.catch);vis('pch',show.pc);vis('pcp',show.pcp);vis('pcp-t',show.pcp);vis('pcnet',show.pcnet);vis('cmin5',show.cmin);vis('cmin1',show.cmin);vis('umb2',show.umb2);vis('stree2',show.stree2);renderLegend2()}
+  vis('trips',show.trips);vis('ctrips',show.ctrips);vis('heads',show.trips||show.ctrips);vis('heads-fig',show.trips||show.ctrips);vis('catch',show.catch);vis('pch',show.pc);vis('pcp',show.pcp);vis('pcp-t',show.pcp);vis('pcnet',show.pcnet);vis('cmin5',show.cmin);vis('cmin1',show.cmin);vis('umb2',show.umb2);vis('stree2',show.stree2);if(map2.getLayer('streets2'))vis('streets2',show.str);renderLegend2()}
 function renderLegend2(){$('lg2').innerHTML=`<h4>Pedestrian movement</h4><div class="ramp" style="background:linear-gradient(90deg,#ffd166,#ec6a4c 25%,#a3307e 45%,#5b2a86 70%,#2a2350)"></div><div class="rampl"><span>Very low</span><span>Medium</span><span>Very high</span></div><div class="sep"></div>
-  ${show.corr?`<div class="lg"><span class="sw l" style="background:#fff"></span>Busy street corridor</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian way</div>`:''}
+  ${show.str?`<div class="lg"><span class="sw l" style="background:#ffffff88;height:1px"></span>Street (all of Madinah)</div>`:''}${show.corr?`<div class="lg"><span class="sw l" style="background:#fff"></span>Busy street corridor</div><div class="lg"><span class="sw l" style="background:#7dd3fc"></span>Footpath / pedestrian way</div>`:''}
   ${show.trips?`<div class="lg"><span class="sw c" style="background:#fff7d6;box-shadow:0 0 6px #ffd166"></span>Pedestrian walking to the Haram</div>`:''}${show.ctrips?`<div class="lg"><span class="sw c" style="background:#cffafe;box-shadow:0 0 6px #67e8f9"></span>Pedestrian walking in the city</div>`:''}
   ${show.sites2?`<div class="sep"></div>`:''}${show.sM?`<div class="lg"><span class="sw c" style="background:${CAT.Mosque.c};border:1.5px solid #fff"></span>Mosque</div>`:''}${show.sB?`<div class="lg"><span class="sw c" style="background:${CAT.Bus.c};border:1.5px solid #fff"></span>Bus station / stop</div>`:''}${show.sL?`<div class="lg"><span class="sw c" style="background:${CAT.Mall.c};border:1.5px solid #fff"></span>Shopping mall</div>`:''}`}
 renderLegend2();

@@ -100,5 +100,20 @@ R("function toggle1(k,on){",
   "$('boff1').onclick=allOff1;$('boff1b').onclick=allOff1;\n"
   "function toggle1(k,on){")
 
+# ---------- Map 02: every street in Madinah + walkers on all streets (streets_walk.py) ----------
+R("const TRC=(D.ctrips||[]).map(", "const TRC=(D.ctrips||[]).concat(D.swalk||[]).map(")
+# visible-walker cap kept at 1600 (performance)
+R("show={sites2:false,", "show={str:true,sites2:false,")
+R("    map2.addLayer({id:'corr-base',",
+  "    if(D.streets){const o=D.streets.o,F=D.streets.l.map(r=>{const c=[];for(let i=1;i<r.length;i+=2)c.push([o[0]+r[i]/1e5,o[1]+r[i+1]/1e5]);return{type:'Feature',properties:{p:r[0]},geometry:{type:'LineString',coordinates:c}}});\n"
+  "      map2.addSource('streets2',{type:'geojson',data:{type:'FeatureCollection',features:F}});\n"
+  "      map2.addLayer({id:'streets2',type:'line',source:'streets2',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-opacity':['interpolate',['linear'],['get','p'],0,0.22,60,0.5,100,0.7],'line-width':['interpolate',['linear'],['zoom'],10,0.35,13,0.9,16,2.4]}},'lbl')}\n"
+  "    map2.addLayer({id:'corr-base',")
+R("vis('umb2',show.umb2);vis('stree2',show.stree2);renderLegend2()}",
+  "vis('umb2',show.umb2);vis('stree2',show.stree2);if(map2.getLayer('streets2'))vis('streets2',show.str);renderLegend2()}")
+R("['corr','Busy street corridors'],", "['str','All streets of Madinah'],['corr','Busy street corridors'],")
+R("${show.corr?`<div class=\"lg\"><span class=\"sw l\" style=\"background:#fff\"></span>Busy street corridor</div>",
+  "${show.str?`<div class=\"lg\"><span class=\"sw l\" style=\"background:#ffffff88;height:1px\"></span>Street (all of Madinah)</div>`:''}${show.corr?`<div class=\"lg\"><span class=\"sw l\" style=\"background:#fff\"></span>Busy street corridor</div>")
+
 open(P, 'w', encoding='utf-8').write(s)
 print('ok map2 clean')
